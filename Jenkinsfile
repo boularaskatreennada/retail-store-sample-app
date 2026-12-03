@@ -52,7 +52,7 @@ pipeline {
 
                     for (service in services) {
                         bat """
-                            "%DOCKER%" build --load -t retail-${service}:latest -f src/${service}/Dockerfile src/${service}
+                           "%DOCKER%" build -t retail-${service}:latest -f src/${service}/Dockerfile src/${service}
                         """
                     }
                 }

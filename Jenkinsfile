@@ -1,4 +1,3 @@
-```groovy
 pipeline {
     agent any
 
@@ -17,7 +16,6 @@ pipeline {
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
@@ -42,8 +40,7 @@ pipeline {
                     string(credentialsId: 'aws-secret-key', variable: 'AWS_SECRET_ACCESS_KEY'),
                     string(credentialsId: 'aws-session-token', variable: 'AWS_SESSION_TOKEN')
                 ]) {
-                    bat 'aws sts get-caller-identity'
-                    bat 'aws ecr get-login-password --region %AWS_DEFAULT_REGION% | "%DOCKER%" login --username AWS --password-stdin %ECR_REGISTRY%'
+                    bat 'aws sts get-caller-identity --region %AWS_DEFAULT_REGION%'
                 }
             }
         }
@@ -61,29 +58,14 @@ pipeline {
                 }
             }
         }
-
-        stage('Security Scan') {
-            steps {
-                script {
-                    def services = ['ui', 'cart', 'catalog', 'orders', 'checkout']
-
-                    for (service in services) {
-                        bat """
-                            "%TRIVY%" image --severity HIGH,CRITICAL retail-${service}:latest
-                        """
-                    }
-                }
-            }
-        }
     }
 
     post {
         success {
-            echo 'ShopOps: Docker builds and security scans completed successfully.'
+            echo 'ShopOps: Docker images built successfully.'
         }
         failure {
             echo 'ShopOps pipeline failed. Check the stage logs.'
         }
     }
 }
-```

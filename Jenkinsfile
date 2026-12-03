@@ -1,6 +1,3 @@
-```groovy
-// Jenkinsfile - ShopOps CI/CD Pipeline
-// Build -> Trivy Scan -> Push ECR -> Deploy EKS
 
 pipeline {
     agent any

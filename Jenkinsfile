@@ -7,7 +7,6 @@ pipeline {
         AWS_ACCOUNT_ID = '006407167039'
         ECR_REGISTRY = '006407167039.dkr.ecr.us-east-1.amazonaws.com'
         EKS_CLUSTER = 'eks-shopops'
-        REUSE_TAG = '11'
 
         DOCKER = 'C:\\Users\\HP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
         KUBECTL = 'C:\\Users\\HP\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe'
@@ -52,20 +51,14 @@ pipeline {
             }
         }
 
-        stage('Build Remaining Docker Images') {
+        stage('Build Checkout Image') {
             steps {
-                script {
-                    def services = ['catalog', 'orders', 'checkout']
-
-                    for (service in services) {
-                        bat """
-                            "%DOCKER%" build ^
-                            -t %ECR_REGISTRY%/retail-${service}:%BUILD_NUMBER% ^
-                            -f src/${service}/Dockerfile ^
-                            src/${service}
-                        """
-                    }
-                }
+                bat """
+                    "%DOCKER%" build ^
+                    -t %ECR_REGISTRY%/retail-checkout:%BUILD_NUMBER% ^
+                    -f src/checkout/Dockerfile ^
+                    src/checkout
+                """
             }
         }
 
@@ -75,8 +68,8 @@ pipeline {
                     def imageTags = [
                         ui: '11',
                         cart: '11',
-                        catalog: env.BUILD_NUMBER,
-                        orders: env.BUILD_NUMBER,
+                        catalog: '13',
+                        orders: '13',
                         checkout: env.BUILD_NUMBER
                     ]
 
@@ -107,8 +100,8 @@ pipeline {
                         def imageTags = [
                             ui: '11',
                             cart: '11',
-                            catalog: env.BUILD_NUMBER,
-                            orders: env.BUILD_NUMBER,
+                            catalog: '13',
+                            orders: '13',
                             checkout: env.BUILD_NUMBER
                         ]
 
@@ -146,8 +139,8 @@ pipeline {
                     def deployments = [
                         [name: 'ui', container: 'ui', namespace: 'ui', repo: 'retail-ui', tag: '11'],
                         [name: 'carts', container: 'carts', namespace: 'carts', repo: 'retail-cart', tag: '11'],
-                        [name: 'catalog', container: 'catalog', namespace: 'catalog', repo: 'retail-catalog', tag: env.BUILD_NUMBER],
-                        [name: 'orders', container: 'orders', namespace: 'orders', repo: 'retail-orders', tag: env.BUILD_NUMBER],
+                        [name: 'catalog', container: 'catalog', namespace: 'catalog', repo: 'retail-catalog', tag: '13'],
+                        [name: 'orders', container: 'orders', namespace: 'orders', repo: 'retail-orders', tag: '13'],
                         [name: 'checkout', container: 'checkout', namespace: 'checkout', repo: 'retail-checkout', tag: env.BUILD_NUMBER]
                     ]
 
